@@ -18,6 +18,7 @@ from backend.models.schemas import (
     ImageAnalysisResponse,
     ParseDemoRequest,
     ParseDemoResponse,
+    CompetitorsParseResponse,
     ParsedContent,
     HistoryResponse
 )
@@ -218,14 +219,13 @@ async def analyze_image(file: UploadFile = File(...)):
         )
 
 
-@app.post("/parse_demo", response_model=ParseDemoResponse)
-async def parse_demo(request: ParseDemoRequest):
+async def _parse_and_analyze(url: str) -> ParseDemoResponse:
     """
-    Парсинг и анализ сайта конкурента через Chrome
+    Парсинг и анализ сайта конкурента через Chrome (общая логика)
     """
     logger.info("=" * 50)
     logger.info("🌐 API: ПАРСИНГ САЙТА")
-    logger.info(f"  URL: {request.url}")
+    logger.info(f"  URL: {url}")
     
     try:
         total_start = time.time()
@@ -233,7 +233,7 @@ async def parse_demo(request: ParseDemoRequest):
         # Открываем страницу в Chrome и делаем скриншот
         logger.info("  🔍 Запуск парсинга...")
         parse_start = time.time()
-        title, h1, first_paragraph, screenshot_bytes, error = await parser_service.parse_url(request.url)
+        title, h1, first_paragraph, screenshot_bytes, error = await parser_service.parse_url(url)
         parse_elapsed = time.time() - parse_start
         logger.info(f"  ✓ Парсинг завершён за {parse_elapsed:.2f} сек")
         
@@ -259,7 +259,7 @@ async def parse_demo(request: ParseDemoRequest):
         if screenshot_base64:
             analysis = await openai_service.analyze_website_screenshot(
                 screenshot_base64=screenshot_base64,
-                url=request.url,
+                url=url,
                 title=title,
                 h1=h1,
                 first_paragraph=first_paragraph
@@ -276,7 +276,7 @@ async def parse_demo(request: ParseDemoRequest):
         logger.info(f"  ✓ AI анализ завершён за {ai_elapsed:.2f} сек")
         
         parsed_content = ParsedContent(
-            url=request.url,
+            url=url,
             title=title,
             h1=h1,
             first_paragraph=first_paragraph,
@@ -287,7 +287,7 @@ async def parse_demo(request: ParseDemoRequest):
         logger.info("  💾 Сохранение в историю...")
         history_service.add_entry(
             request_type="parse",
-            request_summary=f"URL: {request.url}",
+            request_summary=f"URL: {url}",
             response_summary=analysis.summary[:100] if analysis.summary else f"Title: {title or 'N/A'}"
         )
         
@@ -308,6 +308,42 @@ async def parse_demo(request: ParseDemoRequest):
             success=False,
             error=str(e)
         )
+
+
+@app.post("/parse_demo", response_model=ParseDemoResponse)
+async def parse_demo(request: ParseDemoRequest):
+    """
+    Парсинг и анализ одного сайта конкурента
+    """
+    return await _parse_and_analyze(request.url)
+
+
+@app.get("/competitors")
+async def get_competitors():
+    """
+    Список сайтов конкурентов из конфигурации
+    """
+    return {"urls": settings.competitor_urls}
+
+
+@app.post("/parse_competitors", response_model=CompetitorsParseResponse)
+async def parse_competitors():
+    """
+    Пакетный анализ всех конкурентов из config.py с записью в историю
+    """
+    logger.info("=" * 50)
+    logger.info(f"🏁 API: ПАКЕТНЫЙ АНАЛИЗ {len(settings.competitor_urls)} КОНКУРЕНТОВ")
+    results = []
+    for competitor_url in settings.competitor_urls:
+        results.append(await _parse_and_analyze(competitor_url))
+    succeeded = sum(1 for r in results if r.success)
+    logger.info(f"🏁 Пакетный анализ завершён: {succeeded}/{len(results)} успешно")
+    logger.info("=" * 50)
+    return CompetitorsParseResponse(
+        total=len(results),
+        succeeded=succeeded,
+        results=results
+    )
 
 
 @app.get("/history", response_model=HistoryResponse)

@@ -1,17 +1,22 @@
 """
-Скрипт сборки .exe файла для Windows
+Скрипт сборки standalone-приложения:
+- Windows -> CompetitorMonitor.exe
+- macOS   -> CompetitorMonitor.app
 """
 import os
 import sys
+import platform
 import subprocess
 import shutil
 from pathlib import Path
 
+IS_MAC = platform.system() == "Darwin"
+
 
 def build_exe():
-    """Собрать .exe файл"""
+    """Собрать standalone-приложение под текущую ОС"""
     print("=" * 60)
-    print("🔨 СБОРКА DESKTOP ПРИЛОЖЕНИЯ")
+    print(f"🔨 СБОРКА DESKTOP ПРИЛОЖЕНИЯ ({platform.system()})")
     print("=" * 60)
     
     # Текущая директория
@@ -57,17 +62,21 @@ def build_exe():
         "main.py"
     ]
     
-    print(f"\n🚀 Запуск сборки: {app_name}.exe")
+    artifact = f"{app_name}.app" if IS_MAC else f"{app_name}.exe"
+    print(f"\n🚀 Запуск сборки: {artifact}")
     print("-" * 60)
-    
+
     # Запускаем PyInstaller
     result = subprocess.run(pyinstaller_args, cwd=current_dir)
-    
+
     if result.returncode == 0:
-        exe_path = current_dir / "dist" / f"{app_name}.exe"
-        
+        exe_path = current_dir / "dist" / artifact
+
         if exe_path.exists():
-            size_mb = exe_path.stat().st_size / (1024 * 1024)
+            if exe_path.is_dir():
+                size_mb = sum(f.stat().st_size for f in exe_path.rglob("*") if f.is_file()) / (1024 * 1024)
+            else:
+                size_mb = exe_path.stat().st_size / (1024 * 1024)
             print("\n" + "=" * 60)
             print("✅ СБОРКА ЗАВЕРШЕНА УСПЕШНО!")
             print("=" * 60)
@@ -75,9 +84,9 @@ def build_exe():
             print(f"📊 Размер: {size_mb:.1f} MB")
             print("\n💡 Для запуска:")
             print(f"   1. Запустите backend: python run.py")
-            print(f"   2. Запустите {app_name}.exe")
+            print(f"   2. Запустите {artifact}" + (" (двойной клик или open)" if IS_MAC else ""))
         else:
-            print("\n❌ Ошибка: .exe файл не найден")
+            print(f"\n❌ Ошибка: {artifact} не найден")
     else:
         print("\n❌ Ошибка сборки")
         sys.exit(1)

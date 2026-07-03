@@ -26,6 +26,9 @@ class CompetitorAnalysis(BaseModel):
     weaknesses: List[str] = Field(default_factory=list, description="Слабые стороны")
     unique_offers: List[str] = Field(default_factory=list, description="Уникальные предложения")
     recommendations: List[str] = Field(default_factory=list, description="Рекомендации")
+    target_segment: str = Field("", description="Целевой сегмент клиентов")
+    pricing_model: str = Field("", description="Модель ценообразования")
+    trust_signals: List[str] = Field(default_factory=list, description="Сигналы доверия (кейсы, цифры, гарантии)")
     summary: str = Field("", description="Общее резюме")
 
 
@@ -35,6 +38,10 @@ class ImageAnalysis(BaseModel):
     marketing_insights: List[str] = Field(default_factory=list, description="Маркетинговые инсайты")
     visual_style_score: int = Field(0, ge=0, le=10, description="Оценка визуального стиля (0-10)")
     visual_style_analysis: str = Field("", description="Анализ визуального стиля")
+    trust_score: int = Field(0, ge=0, le=10, description="Оценка сигналов доверия (0-10)")
+    pricing_transparency_score: int = Field(0, ge=0, le=10, description="Прозрачность цен (0-10)")
+    trust_signals: List[str] = Field(default_factory=list, description="Сигналы доверия на изображении")
+    target_segment: str = Field("", description="Целевой сегмент, на который нацелен материал")
     recommendations: List[str] = Field(default_factory=list, description="Рекомендации")
 
 
@@ -67,6 +74,13 @@ class ParseDemoResponse(BaseModel):
     success: bool
     data: Optional[ParsedContent] = None
     error: Optional[str] = None
+
+
+class CompetitorsParseResponse(BaseModel):
+    """Ответ на пакетный анализ конкурентов из config.py"""
+    total: int
+    succeeded: int
+    results: List[ParseDemoResponse] = Field(default_factory=list)
 
 
 # === История ===

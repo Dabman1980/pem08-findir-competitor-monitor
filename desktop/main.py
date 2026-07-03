@@ -509,10 +509,24 @@ class MainWindow(QMainWindow):
             if analysis.get("unique_offers"):
                 block = ResultBlock("⭐ Уникальные предложения", analysis["unique_offers"])
                 self.results_layout.addWidget(block)
-            
+
+            # Сигналы доверия
+            if analysis.get("trust_signals"):
+                block = ResultBlock("🛡️ Сигналы доверия", analysis["trust_signals"])
+                self.results_layout.addWidget(block)
+
+            # Целевой сегмент и ценообразование
+            if analysis.get("target_segment"):
+                block = ResultBlock("🎯 Целевой сегмент", [analysis["target_segment"]])
+                self.results_layout.addWidget(block)
+
+            if analysis.get("pricing_model"):
+                block = ResultBlock("💰 Ценообразование", [analysis["pricing_model"]])
+                self.results_layout.addWidget(block)
+
             # Рекомендации
             if analysis.get("recommendations"):
-                block = ResultBlock("💡 Рекомендации", analysis["recommendations"])
+                block = ResultBlock("💡 Рекомендации для FinDir.Moskva", analysis["recommendations"])
                 self.results_layout.addWidget(block)
             
             # Резюме
@@ -574,14 +588,34 @@ class MainWindow(QMainWindow):
                 score_layout.addWidget(score_value)
                 self.results_layout.addWidget(score_frame)
             
+            # Оценки доверия и прозрачности цен
+            extra_scores = []
+            if "trust_score" in analysis:
+                extra_scores.append(f"Доверие (кейсы, цифры, гарантии): {analysis['trust_score']}/10")
+            if "pricing_transparency_score" in analysis:
+                extra_scores.append(f"Прозрачность цен: {analysis['pricing_transparency_score']}/10")
+            if extra_scores:
+                block = ResultBlock("📊 Оценки для ниши финдир-аутсорса", extra_scores)
+                self.results_layout.addWidget(block)
+
+            # Сигналы доверия
+            if analysis.get("trust_signals"):
+                block = ResultBlock("🛡️ Сигналы доверия", analysis["trust_signals"])
+                self.results_layout.addWidget(block)
+
+            # Целевой сегмент
+            if analysis.get("target_segment"):
+                block = ResultBlock("🎯 Целевой сегмент", [analysis["target_segment"]])
+                self.results_layout.addWidget(block)
+
             # Маркетинговые инсайты
             if analysis.get("marketing_insights"):
                 block = ResultBlock("💡 Маркетинговые инсайты", analysis["marketing_insights"])
                 self.results_layout.addWidget(block)
-            
+
             # Рекомендации
             if analysis.get("recommendations"):
-                block = ResultBlock("📋 Рекомендации", analysis["recommendations"])
+                block = ResultBlock("📋 Рекомендации для FinDir.Moskva", analysis["recommendations"])
                 self.results_layout.addWidget(block)
         
         self.results_layout.addStretch()

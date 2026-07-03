@@ -151,7 +151,30 @@ const ui = {
             ${this.renderResultBlock('Сильные стороны', analysis.strengths, 'strengths')}
             ${this.renderResultBlock('Слабые стороны', analysis.weaknesses, 'weaknesses')}
             ${this.renderResultBlock('Уникальные предложения', analysis.unique_offers, 'unique')}
-            ${this.renderResultBlock('Рекомендации', analysis.recommendations, 'recommendations')}
+            ${this.renderResultBlock('Сигналы доверия', analysis.trust_signals, 'insights')}
+            ${analysis.target_segment ? `
+                <div class="result-block">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                        </svg>
+                        Целевой сегмент
+                    </h3>
+                    <p>${analysis.target_segment}</p>
+                </div>
+            ` : ''}
+            ${analysis.pricing_model ? `
+                <div class="result-block">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        Ценообразование
+                    </h3>
+                    <p>${analysis.pricing_model}</p>
+                </div>
+            ` : ''}
+            ${this.renderResultBlock('Рекомендации для FinDir.Moskva', analysis.recommendations, 'recommendations')}
             ${analysis.summary ? `
                 <div class="result-block result-summary">
                     <h3>
@@ -167,9 +190,29 @@ const ui = {
         `;
     },
     
+    renderScoreBlock(title, score, iconPath) {
+        const percent = (score / 10) * 100;
+        return `
+            <div class="result-block">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        ${iconPath}
+                    </svg>
+                    ${title}
+                </h3>
+                <div class="score-display">
+                    <span class="score-value">${score}/10</span>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${percent}%"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+
     renderImageAnalysis(analysis) {
         const scorePercent = (analysis.visual_style_score / 10) * 100;
-        
+
         return `
             <div class="result-block">
                 <h3>
@@ -198,9 +241,23 @@ const ui = {
                 </div>
                 <p>${analysis.visual_style_analysis}</p>
             </div>
-            
+
+            ${this.renderScoreBlock('Доверие (кейсы, цифры, гарантии)', analysis.trust_score, '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>')}
+            ${this.renderScoreBlock('Прозрачность цен', analysis.pricing_transparency_score, '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')}
+            ${this.renderResultBlock('Сигналы доверия', analysis.trust_signals, 'insights')}
+            ${analysis.target_segment ? `
+                <div class="result-block">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                        </svg>
+                        Целевой сегмент
+                    </h3>
+                    <p>${analysis.target_segment}</p>
+                </div>
+            ` : ''}
             ${this.renderResultBlock('Маркетинговые инсайты', analysis.marketing_insights, 'insights')}
-            ${this.renderResultBlock('Рекомендации', analysis.recommendations, 'recommendations')}
+            ${this.renderResultBlock('Рекомендации для FinDir.Moskva', analysis.recommendations, 'recommendations')}
         `;
     },
     

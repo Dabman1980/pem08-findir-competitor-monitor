@@ -59,6 +59,15 @@ class Settings(BaseSettings):
     # Парсер
     parser_timeout: int = 10
     parser_user_agent: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+    # Сайты конкурентов FinDir.Moskva (ниша: финдиректор на аутсорсе / управленческий учёт для МСБ)
+    competitor_urls: list[str] = [
+        "https://noboring-finance.ru",
+        "https://fintablo.ru",
+        "https://planfact.io",
+        "https://adesk.ru",
+        "https://finolog.ru",
+    ]
     
     class Config:
         env_file = ".env"

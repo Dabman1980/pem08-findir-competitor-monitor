@@ -1,3 +1,10 @@
+.env
+
+# Собранные материалы конкурентов и рабочая история анализов
+data/*
+!data/README.md
+history.json
+
 # Python
 __pycache__/
 *.py[cod]
@@ -20,3 +27,6 @@ build/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Материалы курса (не публикуем)
+docs/cursor_.md

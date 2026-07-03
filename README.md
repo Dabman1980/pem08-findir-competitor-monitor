@@ -1,137 +1,132 @@
-# 🔍 Мониторинг конкурентов - AI Ассистент
+# 🔍 FinDir Competitor Monitor — AI-анализатор конкурентов
 
-MVP приложение для анализа конкурентной среды с поддержкой мультимодальности (текст и изображения).
+Мультимодальное AI-приложение для конкурентной разведки на рынке **аутсорсинга финансового
+директора и управленческого учёта для МСБ**. Учебный проект по уроку PEm08 курса
+«Промт-инжиниринг» (ZeroCoder), адаптированный под реальный кейс бренда
+[FinDir.Moskva](https://t.me/FindirMoscow).
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)
-![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o-purple.svg)
+![GPT-4o](https://img.shields.io/badge/ProxyAPI-GPT--4o-purple.svg)
+![PyQt6](https://img.shields.io/badge/Desktop-PyQt6-orange.svg)
 
-## 📋 Описание
+## Кейс
 
-Приложение позволяет:
-- **Анализировать текст конкурентов** — получать структурированную аналитику с сильными/слабыми сторонами, уникальными предложениями и рекомендациями
-- **Анализировать изображения** — баннеры, скриншоты сайтов, упаковки товаров с оценкой визуального стиля
-- **Парсить сайты** — автоматически извлекать и анализировать контент по URL
-- **Хранить историю** — последние 10 запросов сохраняются для быстрого доступа
+FinDir.Moskva — консалтинговый бренд (финдиректор на аутсорсе для малого и среднего бизнеса).
+Приложение анализирует конкурентов ниши — «Нескучные финансы», Финтабло, ПланФакт, Adesk,
+Финолог — и отвечает на вопросы:
 
-## 🚀 Быстрый старт
+- на какой **сегмент клиентов** нацелен конкурент;
+- какая у него **модель ценообразования** и прозрачны ли тарифы;
+- какими **сигналами доверия** он продаёт (кейсы с цифрами, отзывы, гарантии);
+- что FinDir.Moskva стоит **перенять**, а чем **отстроиться**.
 
-### 1. Клонирование и установка зависимостей
+## Возможности
+
+- **Анализ текста** (`POST /analyze_text`) — оффер/лендинг конкурента → структурированный JSON:
+  сильные и слабые стороны, УТП, целевой сегмент, ценообразование, сигналы доверия, рекомендации.
+- **Анализ изображений** (`POST /analyze_image`) — скриншот лендинга или баннер → оценки
+  `visual_style_score`, `trust_score`, `pricing_transparency_score` (0–10) + инсайты.
+- **Парсинг сайтов** (`POST /parse_demo`) — Selenium открывает страницу в headless Chrome,
+  делает скриншот высотой до 3000px (чтобы модель видела тарифы ниже первого экрана)
+  и отправляет в Vision-модель.
+- **Пакетный анализ ниши** (`POST /parse_competitors`) — прогон по всем конкурентам
+  из `backend/config.py` c записью результатов в историю.
+- **История** (`GET /history`) — последние 10 анализов.
+- **Desktop-версия** — PyQt6-приложение; сборка через PyInstaller
+  (`CompetitorMonitor.app` на macOS, `CompetitorMonitor.exe` на Windows).
+
+## Быстрый старт
 
 ```bash
-# Клонируйте репозиторий
-cd competitor-monitor
+git clone https://github.com/Dabman1980/pem08-findir-competitor-monitor.git
+cd pem08-findir-competitor-monitor
 
-# Создайте виртуальное окружение
-python -m venv venv
-
-# Активируйте окружение
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
-
-# Установите зависимости
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+
+cp env.example.txt .env           # и вписать свой ключ ProxyAPI
+python run.py
 ```
 
-### 2. Настройка переменных окружения
+Веб-интерфейс: http://localhost:8000 · Документация API: http://localhost:8000/docs
+(Swagger UI) и http://localhost:8000/redoc
 
-Создайте файл `.env` в корне проекта (используйте `env.example.txt` как шаблон):
+В `.env` нужен ключ [ProxyAPI](https://proxyapi.ru) (OpenAI-совместимый шлюз, работает из РФ
+без VPN):
 
 ```env
-OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_VISION_MODEL=gpt-4o-mini
+PROXY_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o
+OPENAI_VISION_MODEL=gpt-4o
 ```
 
-### 3. Запуск приложения
+## Сбор материалов конкурентов
 
 ```bash
-# Запуск сервера
-python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+python scripts/collect_data.py
 ```
 
-Приложение будет доступно по адресу: http://localhost:8000
+Скрипт через Selenium сохраняет в `data/` полностраничный скриншот (PNG) и PDF-версию
+лендинга каждого конкурента. Материалы в репозиторий не публикуются.
 
-## 📁 Структура проекта
+## Пакетный анализ ниши
 
-```
-competitor-monitor/
-├── backend/
-│   ├── __init__.py
-│   ├── main.py              # FastAPI приложение
-│   ├── config.py            # Конфигурация
-│   ├── models/
-│   │   ├── __init__.py
-│   │   └── schemas.py       # Pydantic модели
-│   └── services/
-│       ├── __init__.py
-│       ├── openai_service.py    # Работа с OpenAI API
-│       ├── parser_service.py    # Парсинг веб-страниц
-│       └── history_service.py   # Управление историей
-├── frontend/
-│   ├── index.html           # HTML страница
-│   ├── styles.css           # Стили
-│   └── app.js               # JavaScript логика
-├── requirements.txt         # Зависимости Python
-├── env.example.txt          # Пример .env файла
-├── history.json             # Файл истории (создаётся автоматически)
-├── README.md                # Этот файл
-└── docs.md                  # Документация API
+```bash
+curl -X POST http://localhost:8000/parse_competitors
 ```
 
-## 🔧 Функциональность
+URL конкурентов настраиваются в `backend/config.py` → `competitor_urls`.
 
-### Анализ текста (`/analyze_text`)
-- Принимает текст конкурента (минимум 10 символов)
-- Возвращает:
-  - Сильные стороны
-  - Слабые стороны
-  - Уникальные предложения
-  - Рекомендации по улучшению
-  - Общее резюме
+## Desktop-приложение
 
-### Анализ изображений (`/analyze_image`)
-- Принимает изображения: PNG, JPG, GIF, WEBP
-- Возвращает:
-  - Описание изображения
-  - Маркетинговые инсайты
-  - Оценку визуального стиля (0-10)
-  - Рекомендации
+```bash
+pip install -r desktop/requirements.txt
+cd desktop && python build.py
+```
 
-### Парсинг сайтов (`/parse_demo`)
-- Принимает URL сайта
-- Извлекает: title, h1, первый абзац
-- Автоматически анализирует извлечённый контент
+На macOS соберётся `desktop/dist/CompetitorMonitor.app`, на Windows —
+`CompetitorMonitor.exe`. Перед запуском поднимите backend (`python run.py`).
 
-### История (`/history`)
-- Хранит последние 10 запросов
-- Сохраняет тип запроса, краткое описание, время
+## Архитектура
 
-## 🛠️ Технологии
+```
+run.py                  — запуск uvicorn-сервера
+backend/
+  config.py             — настройки, модели, URL конкурентов
+  main.py               — FastAPI: эндпоинты, CORS, логирование
+  models/schemas.py     — Pydantic-схемы запросов/ответов
+  services/
+    openai_service.py   — GPT-4o через ProxyAPI: текст, vision, промпты под нишу
+    parser_service.py   — Selenium + headless Chrome, скриншоты
+    history_service.py  — история анализов (JSON, синглтон)
+frontend/               — веб-интерфейс (HTML + CSS + JS)
+desktop/                — PyQt6-приложение + сборка PyInstaller
+scripts/collect_data.py — сбор скриншотов/PDF конкурентов в data/
+plans/plan.md           — план проекта (фазы)
+```
 
-- **Backend**: FastAPI, Python 3.9+
-- **AI**: OpenAI GPT-4o-mini (или GPT-4.1)
+## Технологии
+
+- **Backend**: FastAPI, Python 3.12, Pydantic
+- **AI**: GPT-4o (текст + vision) через ProxyAPI
+- **Парсинг**: Selenium, headless Chrome, webdriver-manager
 - **Frontend**: Vanilla JS, CSS3
-- **Парсинг**: BeautifulSoup4, httpx
-- **Валидация**: Pydantic
+- **Desktop**: PyQt6, PyInstaller
 
-## 📖 API Документация
+## Безопасность
 
-После запуска сервера доступна интерактивная документация:
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+- Ключи API — только в `.env`; файл в `.gitignore` первой строкой.
+- Материалы конкурентов (`data/`) и рабочая история (`history.json`) не публикуются.
 
-Подробная документация API в файле [docs.md](docs.md)
+## Атрибуция
 
-## ⚠️ Требования
+Базовый каркас — [Toxap/pem08](https://github.com/Toxap/pem08) (материал урока PEm08,
+ZeroCoder). Адаптация под нишу финансового аутсорсинга: промпты и JSON-поля под МСБ-финансы,
+пакетный анализ `/parse_competitors`, полностраничные скриншоты, скрипт сбора данных,
+сборка под macOS — Дмитрий ([Dabman1980](https://github.com/Dabman1980)).
 
-- Python 3.9+
-- OpenAI API ключ с доступом к GPT-4o-mini или GPT-4.1
-- Интернет-соединение для работы AI и парсинга
-
-## 📝 Лицензия
+## Лицензия
 
 MIT License
-

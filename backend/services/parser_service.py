@@ -125,9 +125,16 @@ class ParserService:
             except Exception as e:
                 logger.debug(f"  Абзацы не найдены: {e}")
             
-            # Делаем скриншот
+            # Делаем скриншот: растягиваем окно по высоте страницы (до 3000px),
+            # иначе модель не видит тарифы и кейсы ниже первого экрана
             logger.info("  📸 Создание скриншота...")
             screenshot_start = time.time()
+            try:
+                page_height = driver.execute_script("return document.body.scrollHeight") or 1080
+                driver.set_window_size(1920, min(page_height, 3000))
+                time.sleep(0.5)
+            except Exception as e:
+                logger.debug(f"  Не удалось растянуть окно: {e}")
             screenshot_bytes = driver.get_screenshot_as_png()
             screenshot_elapsed = time.time() - screenshot_start
             screenshot_size_kb = len(screenshot_bytes) / 1024
