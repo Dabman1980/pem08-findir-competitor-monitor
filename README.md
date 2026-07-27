@@ -10,6 +10,8 @@
 ![GPT-4o](https://img.shields.io/badge/ProxyAPI-GPT--4o-purple.svg)
 ![PyQt6](https://img.shields.io/badge/Desktop-PyQt6-orange.svg)
 
+![Веб-интерфейс: анализ текста конкурента](docs/ui.png)
+
 ## Кейс
 
 FinDir.Moskva — консалтинговый бренд (финдиректор на аутсорсе для малого и среднего бизнеса).
